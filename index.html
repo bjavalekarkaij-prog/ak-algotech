@@ -1,0 +1,640 @@
+<!-- === [भाग १ / ३: HTML हेड, डिझाइन आणि लॉगिन फॉर्म प्रारंभ] === -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="application-name" content="AK AlgoTech" />
+  <meta name="apple-mobile-web-app-title" content="AK AlgoTech" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <title>AK AlgoTech Solutions - Secure Client Portal</title>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; justify-content: center; padding: 14px; }
+    .app-shell { width: 100%; max-width: 460px; background: #1e293b; border-radius: 16px; border: 1px solid #334155; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.45); }
+    .header { background: linear-gradient(135deg, #0284c7, #1d4ed8); padding: 18px 16px; text-align: center; }
+    .header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.4px; }
+    .header p { font-size: 12px; color: #e0f2fe; margin-top: 4px; }
+    .pwa-tip { background: #0c4a6e; color: #bae6fd; font-size: 12px; text-align: center; padding: 9px 10px; border-bottom: 1px solid #0369a1; cursor: pointer; }
+    .tabs { display: flex; background: #0f172a; border-bottom: 1px solid #334155; }
+    .tab-btn { flex: 1; padding: 12px 6px; background: none; border: none; color: #94a3b8; font-size: 12px; font-weight: 600; cursor: pointer; border-bottom: 2px solid transparent; }
+    .tab-btn.active { color: #38bdf8; border-bottom-color: #38bdf8; background: #1e293b; }
+    .section { display: none; padding: 18px 16px; }
+    .section.active { display: block; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; margin-top: 12px; font-weight: 600; }
+    input, select { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 14px; outline: none; }
+    input:focus, select:focus { border-color: #38bdf8; }
+    .btn { width: 100%; padding: 12px; margin-top: 16px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; background: #0284c7; color: #fff; }
+    .btn-green { background: #059669; }
+    .btn-amber { background: #d97706; }
+    .btn-red { background: #dc2626; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; margin-top: 6px; width: auto; }
+    .box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-top: 12px; font-size: 13px; }
+    .alert { padding: 10px 12px; border-radius: 8px; margin-top: 12px; font-size: 13px; display: none; line-height: 1.4; }
+    .alert-ok { background: #064e3b; border: 1px solid #10b981; color: #a7f3d0; }
+    .alert-err { background: #7f1d1d; border: 1px solid #ef4444; color: #fecaca; }
+    .sig-card { background: #0f172a; border-left: 4px solid #10b981; padding: 10px; border-radius: 6px; margin-top: 8px; font-size: 12px; }
+    .footer { text-align: center; padding: 12px; font-size: 11px; color: #64748b; border-top: 1px solid #334155; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="header">
+      <h1>🛡️ <span id="hdrBusinessName">AK AlgoTech Solutions</span></h1>
+      <p>Zero-Knowledge Banking Security • 1 Device = 1 Client</p>
+    </div>
+
+    <div class="pwa-tip" id="installBanner" onclick="triggerPwaInstall()">
+      📲 <b>Tap Here to Install App on Mobile Home Screen</b>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('login', this)">🔐 Login</button>
+      <button class="tab-btn" onclick="switchTab('demo', this)">🎁 5-Day Demo</button>
+      <button class="tab-btn" onclick="switchTab('buy', this)">💳 Upgrade</button>
+      <button class="tab-btn" onclick="switchTab('admin', this)">⚙️ 2FA Admin</button>
+    </div>
+
+    <div id="tab-login" class="section active">
+      <div id="login-form-box">
+        <label>Client ID (उदा. AK-849201)</label>
+        <input type="text" id="loginClientId" placeholder="AK-XXXXXX" autocapitalize="characters" />
+
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter your password" />
+
+        <button class="btn" onclick="doClientLogin()">🔓 Secure Login</button>
+        <button class="btn btn-sm" style="background:#334155;margin-top:10px;" onclick="toggleForgotBox()">Forgot Password?</button>
+
+        <div id="forgot-box" class="box" style="display:none;">
+          <label style="margin-top:0;">Registered Email (for verification)</label>
+          <input type="email" id="forgotEmail" placeholder="your@email.com" />
+          <button class="btn btn-amber btn-sm" onclick="doResetPassword()">Send New Password</button>
+        </div>
+      </div>
+<!-- === [भाग १ / ३ पूर्ण झाले — या ओळीच्या खाली भाग २ पेस्ट करा] === -->
+<!-- === [भाग २ / ३: डॅशबोर्ड, डेमो, पेमेंट व अ‍ॅडमिन स्क्रीन प्रारंभ] === -->
+      <div id="client-dashboard" style="display:none;">
+        <div class="box" style="border-color:#0284c7;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b style="color:#38bdf8;font-size:15px;" id="dashClientId">AK-000000</b>
+            <span style="background:#065f46;color:#a7f3d0;padding:3px 8px;border-radius:12px;font-size:11px;">ACTIVE • DEVICE LOCKED</span>
+          </div>
+          <p style="margin-top:8px;color:#cbd5e1;">Plan: <b id="dashPlan">-</b> &nbsp;|&nbsp; VPS: <b id="dashVps">-</b></p>
+          <p style="margin-top:4px;color:#cbd5e1;">Valid Until: <b style="color:#fbbf24;" id="dashExpiry">-</b></p>
+        </div>
+
+        <div class="box" style="border-color:#38bdf8;background:#0b1324;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b style="font-size:13px;color:#e2e8f0;">🎛️ Live Account Algo Switch</b>
+            <span id="liveAlgoBadge" style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;background:#7f1d1d;color:#fecaca;">STOPPED</span>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="btn btn-green btn-sm" style="flex:1;margin:0;padding:10px 4px;" onclick="sendAlgoCommand('RUNNING')">▶ START</button>
+            <button class="btn btn-amber btn-sm" style="flex:1;margin:0;padding:10px 4px;" onclick="sendAlgoCommand('PAUSED')">⏸ PAUSE</button>
+            <button class="btn btn-red btn-sm" style="flex:1;margin:0;padding:10px 4px;" onclick="sendAlgoCommand('STOPPED')">⏹ STOP</button>
+          </div>
+          <div id="algoSwitchMsg" style="font-size:11px;color:#94a3b8;margin-top:8px;text-align:center;">
+            Instant 1-Click Execution Control (Zero-Lag)
+          </div>
+        </div>
+
+        <div class="box" style="border-color:#10b981;background:#091526;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b style="color:#34d399;font-size:13px;">🤖 Live Algo Demo Simulator</b>
+            <span id="simStatusBadge" style="font-size:10px;background:#1e293b;color:#38bdf8;padding:2px 7px;border-radius:8px;">READY</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12px;">
+            <div>Demo Capital:<br/><b style="font-size:15px;color:#f8fafc;" id="simCapital">₹1,00,000</b></div>
+            <div style="text-align:right;">Demo Net P&L:<br/><b style="font-size:15px;color:#34d399;" id="simPnl">+₹0</b></div>
+          </div>
+          <div id="simLogBox" style="margin-top:10px;padding:8px;background:#0f172a;border-radius:6px;font-size:11px;color:#94a3b8;min-height:42px;">
+            Press button below to test live automated execution on your mobile.
+          </div>
+          <button class="btn btn-green btn-sm" style="width:100%;margin-top:10px;" id="simRunBtn" onclick="runMobileAlgoDemoTest()">▶ Test Live Algo Execution on Mobile</button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
+          <b style="font-size:13px;color:#e2e8f0;">📡 Live Algo Signals Feed</b>
+          <button class="btn btn-sm" style="margin:0;background:#334155;" onclick="loadClientSignals()">🔄 Refresh</button>
+        </div>
+        <div id="signals-container" class="box" style="color:#94a3b8;">Loading signals...</div>
+
+        <button class="btn btn-red" onclick="doClientLogout()">Logout</button>
+      </div>
+      <div id="alert-login" class="alert"></div>
+    </div>
+
+    <div id="tab-demo" class="section">
+      <div class="box" style="border-color:#059669;">
+        <b style="color:#34d399;">🎁 Instant 5-Day Free Demo</b>
+        <p style="font-size:12px;color:#cbd5e1;margin-top:5px;">
+          कोणताही वैयक्तिक डेटा न घेता फक्त ईमेलद्वारे ५ दिवसांचा मोफत अल्गो डेमो सुरू करा. तुमच्या ईमेलवर तात्काळ Client ID आणि पासवर्ड पाठवला जाईल.
+        </p>
+      </div>
+      <label>Your Email Address</label>
+      <input type="email" id="demoEmail" placeholder="name@example.com" />
+      <button class="btn btn-green" onclick="doStartDemo()">🚀 Activate 5-Day Free Demo</button>
+      <div id="alert-demo" class="alert"></div>
+    </div>
+
+    <div id="tab-buy" class="section">
+      <div class="box" style="border-color:#0284c7;">
+        <div style="font-size:12px;color:#94a3b8;">Official Merchant UPI ID:</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+          <b style="color:#38bdf8;font-size:14px;" id="merchantUpiText">yourupi@okaxis</b>
+          <button class="btn btn-sm" style="margin:0;background:#334155;" onclick="copyUpiId()">📋 Copy UPI</button>
+        </div>
+        <div style="font-size:11px;color:#cbd5e1;margin-top:6px;">
+          प्रथम वरील UPI ID वर निवडलेल्या प्लॅनची रक्कम भरा आणि खाली तुमचा १२-अंकी UTR नंबर टाका. बँक ईमेल अलर्ट तपासताच खाते तात्काळ अ‍ॅक्टिव्हेट होईल.
+        </div>
+      </div>
+
+      <label>Select Subscription Plan</label>
+      <select id="buyPlanCode">
+        <option value="1M">🇮🇳 1 Month India (MCX Gold/GoldM) — ₹2,500</option>
+        <option value="3M">🇮🇳 3 Months India (MCX Gold/GoldM) — ₹6,500</option>
+        <option value="6M">🇮🇳 6 Months India (MCX Gold/GoldM) — ₹11,000</option>
+        <option value="1Y">🇮🇳 1 Year VIP India (MCX Gold/GoldM) — ₹20,000</option>
+        <option value="1M_USD">🌍 1 Month Global (XAUUSD) — $49</option>
+        <option value="3M_USD">🌍 3 Months Global (XAUUSD) — $129</option>
+        <option value="6M_USD">🌍 6 Months Global (XAUUSD) — $229</option>
+        <option value="1Y_USD">🌍 1 Year VIP Global (XAUUSD) — $399</option>
+      </select>
+
+      <label>Your Email Address (for PDF Receipt & Login Key)</label>
+      <input type="email" id="buyEmail" placeholder="name@example.com" />
+
+      <label>Payment Mode</label>
+      <select id="buyPayMethod">
+        <option value="UPI">UPI (GPay / PhonePe / Paytm / BHIM)</option>
+        <option value="PAYPAL">PayPal (International)</option>
+        <option value="USDT_TRC20">USDT (TRC20 Crypto)</option>
+      </select>
+
+      <label>12-Digit UPI UTR / Transaction Reference ID</label>
+      <input type="text" id="buyUtrId" placeholder="Enter 12-digit UTR number" />
+
+      <button class="btn btn-green" onclick="doSubmitPayment()">⚡ Instant Verify & Activate</button>
+      <div id="alert-buy" class="alert"></div>
+    </div>
+
+    <div id="tab-admin" class="section">
+      <div id="admin-lock-box">
+        <div class="box" style="border-color:#d97706;">
+          <b style="color:#fbbf24;">🛡️ 2-Factor Admin Vault Access</b>
+          <p style="font-size:11px;color:#cbd5e1;margin-top:4px;">
+            Enter your Smart Vault Key (#DDMM) and live 6-digit code from <b>Google Authenticator</b> (or request Email OTP).
+          </p>
+        </div>
+
+        <label>Factor 1: Smart Vault Key (MasterCode#DDMM)</label>
+        <input type="password" id="admSmartKey" placeholder="AK_VAULT_XXXXXX#DDMM" />
+
+        <label>Factor 2: Google Authenticator / Email 6-Digit Code</label>
+        <input type="text" id="admOtpCode" placeholder="6-digit code" maxlength="6" inputmode="numeric" />
+
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button class="btn btn-amber" style="margin:0;flex:1;" onclick="unlockAdminVault()">🔓 Unlock Vault</button>
+          <button class="btn" style="margin:0;flex:1;background:#334155;" onclick="requestAdminEmailOtp()">📧 Send Email OTP</button>
+        </div>
+      </div>
+
+      <div id="admin-panel-box" style="display:none;">
+        <div class="box" style="border-color:#10b981;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <b style="color:#34d399;">👑 Admin Command Center</b>
+            <button class="btn btn-sm" style="margin:0;background:#334155;" onclick="refreshAdminData()">🔄 Sync</button>
+          </div>
+          <p style="margin-top:8px;font-size:12px;">
+            Total: <b id="admTotal">0</b> | Active: <b style="color:#34d399;" id="admActive">0</b> | Frozen: <b style="color:#f87171;" id="admFrozen">0</b>
+          </p>
+          <p style="margin-top:4px;font-size:12px;">
+            Revenue: <b style="color:#38bdf8;">₹<span id="admInr">0</span></b> &nbsp;|&nbsp; <b style="color:#fbbf24;">$<span id="admUsd">0</span></b>
+          </p>
+        </div>
+
+        <div class="box">
+          <b style="color:#38bdf8;font-size:13px;">⚡ Direct Activate / Renew Client</b>
+          <input type="email" id="admActEmail" placeholder="Client Email" style="margin-top:8px;" />
+          <select id="admActPlan" style="margin-top:8px;">
+            <option value="1M">1M India (₹2500)</option>
+            <option value="3M">3M India (₹6500)</option>
+            <option value="6M">6M India (₹11000)</option>
+            <option value="1Y">1Y India (₹20000)</option>
+            <option value="1M_USD">1M Global ($49)</option>
+            <option value="3M_USD">3M Global ($129)</option>
+            <option value="DEMO">5-Day Demo (Free)</option>
+          </select>
+          <input type="text" id="admActUtr" placeholder="Ref / UTR Note" style="margin-top:8px;" />
+          <button class="btn btn-green btn-sm" style="width:100%;margin-top:8px;" onclick="adminDirectActivate()">Activate Now</button>
+        </div>
+
+        <div class="box">
+          <b style="color:#fbbf24;font-size:13px;">📡 Publish Live Signal</b>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <select id="sigMarket"><option value="MCX">MCX</option><option value="FOREX">FOREX</option></select>
+            <input type="text" id="sigSymbol" placeholder="GOLD / XAUUSD" value="GOLD" />
+            <select id="sigAction"><option value="BUY">BUY</option><option value="SELL">SELL</option></select>
+          </div>
+<!-- === [भाग २ ब: उरलेला अ‍ॅडमिन व फुटर भाग प्रारंभ] === -->
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <input type="number" id="sigEntry" placeholder="Entry" />
+            <input type="number" id="sigSl" placeholder="SL" />
+            <input type="number" id="sigTp1" placeholder="Target 1" />
+          </div>
+          <button class="btn btn-amber btn-sm" style="width:100%;margin-top:8px;" onclick="adminPublishSignal()">Broadcast Signal</button>
+        </div>
+
+        <div class="box">
+          <b style="color:#f87171;font-size:13px;">🔓 Unfreeze / Block Client ID</b>
+          <input type="text" id="admTargetId" placeholder="AK-XXXXXX" style="margin-top:8px;" />
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button class="btn btn-green btn-sm" style="flex:1;" onclick="adminResetHwid()">Unfreeze & Reset HWID</button>
+            <button class="btn btn-red btn-sm" style="flex:1;" onclick="adminBlockClient()">Block ID</button>
+          </div>
+        </div>
+
+        <div class="box">
+          <b style="font-size:13px;">📋 Clients Ledger</b>
+          <div id="admClientsList" style="max-height:200px;overflow-y:auto;margin-top:8px;font-size:12px;"></div>
+        </div>
+
+        <button class="btn btn-red" onclick="lockAdminVault()">🔒 Lock Admin Vault</button>
+      </div>
+      <div id="alert-admin" class="alert"></div>
+    </div>
+    <div class="footer">
+      Support: <span id="ftrSupportPhone">+91 7796864012</span> • Protected by Zero-Knowledge Cyber-Shield
+    </div>
+  </div>
+<!-- === [भाग २ पूर्ण झाले — या ओळीच्या खाली भाग ३ पेस्ट करा] === -->
+<!-- === [भाग ३ अ: JavaScript कनेक्शन, PWA व Client फंक्शन्स प्रारंभ] === -->
+   <script>
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzvrzNtUv7Wkxp9xkljw6bcNpa7ADmgLG7FJmTjq0MakY8lNmri-cryP65nPVQsb7NP/exec";
+
+    let deferredPrompt = null;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(function() {});
+    }
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('installBanner').innerHTML = "📲 <b>Tap Here to Install Official App Now</b>";
+    });
+    function triggerPwaInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function() { deferredPrompt = null; });
+      } else {
+        alert("📲 अ‍ॅप इन्स्टॉल करण्यासाठी:\n1. Chrome च्या वरच्या उजव्या कोपऱ्यातील 3 डॉट्स (⋮) वर क्लिक करा.\n2. 'Install app' किंवा 'Add to Home screen' निवडा.");
+      }
+    }
+
+    let adminSessionToken = "";
+
+    async function callBackend(fnName, args) {
+      const resp = await fetch(GAS_WEB_APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ fn: fnName, args: args || [], sessionToken: adminSessionToken })
+      });
+      return await resp.json();
+    }
+
+    window.addEventListener("DOMContentLoaded", async function() {
+      try {
+        const cfg = await callBackend("getAppConfig", []);
+        if (cfg && cfg.ok) {
+          document.getElementById("hdrBusinessName").innerText = cfg.businessName;
+          document.getElementById("merchantUpiText").innerText = cfg.upiId;
+          document.getElementById("ftrSupportPhone").innerText = cfg.supportPhone;
+        }
+      } catch (e) {}
+    });
+
+    function getDeviceSignature() {
+      let devId = localStorage.getItem("AK_DEV_SIG_V8");
+      if (!devId) {
+        const navInfo = [navigator.userAgent || "", navigator.language || "", screen.width + "x" + screen.height, new Date().getTimezoneOffset()].join("|");
+        let hash = 0;
+        for (let i = 0; i < navInfo.length; i++) {
+          hash = ((hash << 5) - hash) + navInfo.charCodeAt(i);
+          hash |= 0;
+        }
+        devId = "DEV-" + Math.abs(hash).toString(16).toUpperCase() + "-" + Math.floor(100000 + Math.random() * 900000);
+        localStorage.setItem("AK_DEV_SIG_V8", devId);
+      }
+      return devId;
+    }
+
+    let activeClientId = "";
+    let simTimer = null;
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".section").forEach(function(s) { s.classList.remove("active"); });
+      document.querySelectorAll(".tab-btn").forEach(function(b) { b.classList.remove("active"); });
+      document.getElementById("tab-" + tabName).classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    function showAlert(boxId, msg, isOk) {
+      const el = document.getElementById(boxId);
+      el.style.display = "block";
+      el.className = "alert " + (isOk ? "alert-ok" : "alert-err");
+      el.innerText = msg;
+    }
+
+    function toggleForgotBox() {
+      const fb = document.getElementById("forgot-box");
+      fb.style.display = (fb.style.display === "none") ? "block" : "none";
+    }
+
+    function copyUpiId() {
+      const upi = document.getElementById("merchantUpiText").innerText;
+      navigator.clipboard.writeText(upi);
+      showAlert("alert-buy", "UPI ID Copied: " + upi, true);
+    }
+
+    function updateAlgoBadgeUI(state) {
+      const badge = document.getElementById("liveAlgoBadge");
+      if (!badge) return;
+      badge.innerText = state;
+      badge.style.background = (state === "RUNNING") ? "#065f46" : ((state === "PAUSED") ? "#78350f" : "#7f1d1d");
+      badge.style.color = (state === "RUNNING") ? "#a7f3d0" : ((state === "PAUSED") ? "#fde68a" : "#fecaca");
+    }
+
+    async function sendAlgoCommand(newState) {
+      if (!activeClientId) return;
+      const msgEl = document.getElementById("algoSwitchMsg");
+      updateAlgoBadgeUI(newState);
+      msgEl.innerText = "Sending " + newState + " signal to VPS...";
+      try {
+        const res = await callBackend("setClientAlgoState", [activeClientId, getDeviceSignature(), newState]);
+        if (res && res.ok) {
+          updateAlgoBadgeUI(res.algoState);
+          msgEl.innerText = "Bot is now " + res.algoState + " (Synced)";
+        } else {
+          msgEl.innerText = "Error: " + (res ? res.error : "FAILED");
+        }
+      } catch (e) { msgEl.innerText = "Network Error"; }
+    }
+
+    async function doClientLogin() {
+      const cId  = document.getElementById("loginClientId").value.trim().toUpperCase();
+      const pass = document.getElementById("loginPass").value.trim();
+      const hwid = getDeviceSignature();
+
+      if (!cId || !pass) return showAlert("alert-login", "Please enter Client ID and Password.", false);
+      showAlert("alert-login", "Verifying device & credentials...", true);
+
+      try {
+        const res = await callBackend("verifyClientPortalLogin", [cId, pass, hwid]);
+        if (res && res.ok) {
+          activeClientId = res.clientId;
+          document.getElementById("alert-login").style.display = "none";
+          document.getElementById("login-form-box").style.display = "none";
+          document.getElementById("client-dashboard").style.display = "block";
+          document.getElementById("dashClientId").innerText = res.clientId;
+          document.getElementById("dashPlan").innerText     = res.planCode || "-";
+          document.getElementById("dashVps").innerText      = res.vps || "Connected";
+          document.getElementById("dashExpiry").innerText   = res.expiryDate || "-";
+          updateAlgoBadgeUI(res.algoState || "STOPPED");
+          loadClientSignals();
+        } else {
+          showAlert("alert-login", "Login Failed: " + (res ? res.error : "INVALID_CREDENTIALS"), false);
+        }
+      } catch (e) { showAlert("alert-login", "Connection Error. Check Script URL.", false); }
+    }
+
+    function runMobileAlgoDemoTest() {
+      const btn = document.getElementById("simRunBtn");
+      const badge = document.getElementById("simStatusBadge");
+      const logBox = document.getElementById("simLogBox");
+      const pnlEl = document.getElementById("simPnl");
+      if (simTimer) {
+        clearInterval(simTimer);
+        simTimer = null;
+        btn.innerText = "▶ Test Live Algo Execution on Mobile";
+        badge.innerText = "STOPPED";
+        logBox.innerText = "Simulation stopped by user.";
+        return;
+      }
+      let pnl = 0, step = 0;
+      btn.innerText = "⏹ Stop Live Demo Test";
+      badge.innerText = "RUNNING";
+      logBox.innerText = "Scanning live tick momentum & spread...";
+      simTimer = setInterval(function() {
+        step++;
+        const delta = Math.floor((Math.random() * 650) - 220);
+        pnl += delta;
+        pnlEl.innerText = (pnl >= 0 ? "+₹" : "-₹") + Math.abs(pnl);
+        pnlEl.style.color = (pnl >= 0) ? "#34d399" : "#f87171";
+        logBox.innerText = "Tick #" + step + " | Dual-Layer Trailing SL Active | Step P&L: " + (delta >= 0 ? "+₹" : "-₹") + Math.abs(delta);
+      }, 2000);
+    }
+<!-- === [भाग ३ अ पूर्ण झाले — या ओळीच्या खाली भाग ३ ब पेस्ट करा] === -->
+<!-- === [भाग ३ ब: Signals, Demo, Payment व 2FA Admin फंक्शन्स प्रारंभ] === -->
+    async function loadClientSignals() {
+      if (!activeClientId) return;
+      const box = document.getElementById("signals-container");
+      box.innerText = "Fetching live signals...";
+      try {
+        const res = await callBackend("getActiveSignalsForClient", [activeClientId, getDeviceSignature(), ""]);
+        if (res && res.ok) {
+          if (!res.signals || res.signals.length === 0) {
+            box.innerText = "No active signals right now. System monitoring market...";
+            return;
+          }
+          box.innerHTML = "";
+          res.signals.forEach(function(s) {
+            const div = document.createElement("div");
+            div.className = "sig-card";
+            div.style.borderLeftColor = (s.action === "BUY") ? "#34d399" : "#f87171";
+            div.innerText = "[" + s.market + "] " + s.symbol + " - " + s.action + " | Entry: " + s.entry + " | SL: " + s.sl + " | TP1: " + s.tp1 + " (" + s.time + ")";
+            box.appendChild(div);
+          });
+        } else {
+          box.innerText = (res ? res.error : "Unable to load signals");
+        }
+      } catch (e) { box.innerText = "Error loading signals."; }
+    }
+
+    function doClientLogout() {
+      activeClientId = "";
+      if (simTimer) clearInterval(simTimer);
+      document.getElementById("client-dashboard").style.display = "none";
+      document.getElementById("login-form-box").style.display = "block";
+      document.getElementById("loginPass").value = "";
+    }
+
+    async function doResetPassword() {
+      const cId   = document.getElementById("loginClientId").value.trim().toUpperCase();
+      const email = document.getElementById("forgotEmail").value.trim();
+      if (!cId || !email) return showAlert("alert-login", "Enter Client ID above and your registered Email.", false);
+      showAlert("alert-login", "Verifying & sending password...", true);
+      const res = await callBackend("resetClientPasswordById", [cId, email]);
+      if (res && res.ok) {
+        showAlert("alert-login", "New temporary password sent to your email!", true);
+        document.getElementById("forgot-box").style.display = "none";
+      } else {
+        showAlert("alert-login", (res ? res.error : "FAILED"), false);
+      }
+    }
+
+    async function doStartDemo() {
+      const email = document.getElementById("demoEmail").value.trim();
+      if (!email || email.indexOf("@") === -1) return showAlert("alert-demo", "Please enter a valid email address.", false);
+      showAlert("alert-demo", "Activating your 5-Day Free Demo...", true);
+      const res = await callBackend("startFiveDayFreeDemo", [email]);
+      if (res && res.ok) {
+        showAlert("alert-demo", "5-Day Demo Activated! Client ID: " + res.clientId + " | Valid Until: " + res.expiry + " (Check Email for Password & PDF)", true);
+        document.getElementById("demoEmail").value = "";
+      } else {
+        showAlert("alert-demo", (res ? res.error : "DEMO_FAILED"), false);
+      }
+    }
+
+    async function doSubmitPayment() {
+      const planCode  = document.getElementById("buyPlanCode").value;
+      const email     = document.getElementById("buyEmail").value.trim();
+      const payMethod = document.getElementById("buyPayMethod").value;
+      const utrId     = document.getElementById("buyUtrId").value.trim();
+      if (!email || !utrId) return showAlert("alert-buy", "Please enter your Email and UTR Reference Number.", false);
+      showAlert("alert-buy", "Verifying Bank UTR & Activating License...", true);
+      const res = await callBackend("autoVerifyAndActivatePayment", [email, planCode, payMethod, utrId]);
+      if (res && res.ok) {
+        showAlert("alert-buy", "Account Activated! Client ID: " + res.clientId + " | Valid Until: " + res.expiry + " | Invoice: " + res.invoiceNo, true);
+        document.getElementById("buyUtrId").value = "";
+      } else {
+        showAlert("alert-buy", "Activation Failed: " + (res ? res.error : "ERROR"), false);
+      }
+    }
+
+    async function requestAdminEmailOtp() {
+      const key = document.getElementById("admSmartKey").value.trim();
+      if (!key) return showAlert("alert-admin", "Enter Factor 1 Smart Vault Key first.", false);
+      showAlert("alert-admin", "Sending 2FA OTP to Owner Email...", true);
+      const res = await callBackend("sendAdminTwoFactorOtp", [key]);
+      if (res && res.ok) showAlert("alert-admin", "6-Digit OTP sent to Owner Email!", true);
+      else showAlert("alert-admin", (res ? res.error : "FAILED"), false);
+    }
+
+    async function unlockAdminVault() {
+      const key = document.getElementById("admSmartKey").value.trim();
+      const otp = document.getElementById("admOtpCode").value.trim();
+      if (!key || !otp) return showAlert("alert-admin", "Both Factor 1 Key & Factor 2 Code are required.", false);
+      showAlert("alert-admin", "Verifying 2FA Security...", true);
+      const res = await callBackend("verifyAdminTwoFactor", [key, otp]);
+      if (res && res.ok && res.sessionToken) {
+        adminSessionToken = res.sessionToken;
+        document.getElementById("alert-admin").style.display = "none";
+        document.getElementById("admin-lock-box").style.display = "none";
+        document.getElementById("admin-panel-box").style.display = "block";
+        refreshAdminData();
+      } else {
+        showAlert("alert-admin", "2FA Verification Failed! " + (res ? res.error : ""), false);
+      }
+    }
+
+    async function refreshAdminData() {
+      const res = await callBackend("getFullAdminCommandData", []);
+      if (!res || !res.ok) {
+        if (res && res.error === "SESSION_EXPIRED_RELOGIN_2FA") lockAdminVault();
+        return;
+      }
+      document.getElementById("admTotal").innerText  = res.summary.totalClients;
+      document.getElementById("admActive").innerText = res.summary.activeClients;
+      document.getElementById("admFrozen").innerText = res.summary.frozenClients;
+      document.getElementById("admInr").innerText    = res.summary.totalInr;
+      document.getElementById("admUsd").innerText    = res.summary.totalUsd;
+
+      const listBox = document.getElementById("admClientsList");
+      listBox.innerHTML = "";
+      if (!res.clients || res.clients.length === 0) {
+        listBox.innerText = "No clients yet.";
+        return;
+      }
+      res.clients.forEach(function(c) {
+        const row = document.createElement("div");
+        row.style.padding = "6px 0";
+        row.style.borderBottom = "1px solid #334155";
+        row.style.color = (c.status === "ACTIVE") ? "#a7f3d0" : "#fecaca";
+        row.innerText = c.clientId + " (" + c.planCode + ") - " + c.status + " | Exp: " + c.expiryDate + " | VPS: " + c.vps + " | Lock: " + c.deviceLocked;
+        listBox.appendChild(row);
+      });
+    }
+
+    async function adminDirectActivate() {
+      const email = document.getElementById("admActEmail").value.trim();
+      const plan  = document.getElementById("admActPlan").value;
+      const utr   = document.getElementById("admActUtr").value.trim() || "ADMIN-MANUAL";
+      if (!email) return showAlert("alert-admin", "Enter client email.", false);
+      showAlert("alert-admin", "Activating client...", true);
+      const res = await callBackend("activateOrRenewClientAccount", [email, plan, "ADMIN_DIRECT", utr]);
+      if (res && res.ok) {
+        showAlert("alert-admin", "Activated: " + res.clientId + " (" + res.expiry + ")", true);
+        document.getElementById("admActEmail").value = "";
+        refreshAdminData();
+      } else {
+        showAlert("alert-admin", (res ? res.error : "ERROR"), false);
+      }
+    }
+
+    async function adminPublishSignal() {
+      const mkt = document.getElementById("sigMarket").value;
+      const sym = document.getElementById("sigSymbol").value.trim();
+      const act = document.getElementById("sigAction").value;
+      const ent = document.getElementById("sigEntry").value;
+      const sl  = document.getElementById("sigSl").value;
+      const tp1 = document.getElementById("sigTp1").value;
+      if (!sym || !ent) return showAlert("alert-admin", "Enter Symbol and Entry price.", false);
+      const res = await callBackend("publishTradingSignal", [mkt, sym, act, ent, sl, tp1, 0]);
+      if (res && res.ok) {
+        showAlert("alert-admin", "Signal Broadcasted: " + res.signalId, true);
+        document.getElementById("sigEntry").value = "";
+      }
+    }
+
+    async function adminResetHwid() {
+      const cId = document.getElementById("admTargetId").value.trim().toUpperCase();
+      if (!cId) return showAlert("alert-admin", "Enter Client ID.", false);
+      const res = await callBackend("resetClientHardwareLock", [cId]);
+      if (res && res.ok) {
+        showAlert("alert-admin", "Unfrozen & Device Reset: " + res.clientId, true);
+        refreshAdminData();
+      } else {
+        showAlert("alert-admin", (res ? res.error : "NOT_FOUND"), false);
+      }
+    }
+
+    async function adminBlockClient() {
+      const cId = document.getElementById("admTargetId").value.trim().toUpperCase();
+      if (!cId) return showAlert("alert-admin", "Enter Client ID.", false);
+      const res = await callBackend("adminSetClientStatus", [cId, "BLOCKED"]);
+      if (res && res.ok) {
+        showAlert("alert-admin", "Client Blocked: " + res.clientId, true);
+        refreshAdminData();
+      } else {
+        showAlert("alert-admin", (res ? res.error : "NOT_FOUND"), false);
+      }
+    }
+
+    function lockAdminVault() {
+      adminSessionToken = "";
+      document.getElementById("admSmartKey").value = "";
+      document.getElementById("admOtpCode").value = "";
+      document.getElementById("admin-panel-box").style.display = "none";
+      document.getElementById("admin-lock-box").style.display = "block";
+    }
+  </script>
+</body>
+</html>
+<!-- === [index.html संपूर्ण फाईल पूर्ण झाली] === -->
